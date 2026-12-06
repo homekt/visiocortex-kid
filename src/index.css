@@ -48,8 +48,22 @@
   background-color: #1E293B !important;
 }
 
-[data-theme="dark"] .bg-slate-100 {
-  background-color: #1F2937 !important;
+[data-theme="dark"] .bg-slate-100,
+[data-theme="dark"] .bg-amber-100,
+[data-theme="dark"] .bg-amber-100\/90,
+[data-theme="dark"] .bg-orange-100,
+[data-theme="dark"] .bg-sky-100,
+[data-theme="dark"] .bg-emerald-100,
+[data-theme="dark"] .bg-violet-100,
+[data-theme="dark"] .bg-pink-100,
+[data-theme="dark"] .bg-indigo-100,
+[data-theme="dark"] .bg-cyan-100 {
+  background-color: #273549 !important;
+}
+
+[data-theme="dark"] .hover\:bg-amber-200:hover,
+[data-theme="dark"] .hover\:bg-slate-200:hover {
+  background-color: #334155 !important;
 }
 
 [data-theme="dark"] .bg-amber-50,
