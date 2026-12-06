@@ -7,8 +7,10 @@ describe('VisioCortex Kid translations & IP safety', () => {
     for (const game of GAME_LIST) {
       expect(TRANSLATIONS['zh-TW'].games[game.id].title.length).toBeGreaterThan(0);
       expect(TRANSLATIONS['zh-TW'].games[game.id].parentTip.length).toBeGreaterThan(0);
+      expect(TRANSLATIONS['zh-TW'].games[game.id].theoryPurpose.length).toBeGreaterThan(0);
       expect(TRANSLATIONS.en.games[game.id].title.length).toBeGreaterThan(0);
       expect(TRANSLATIONS.en.games[game.id].parentTip.length).toBeGreaterThan(0);
+      expect(TRANSLATIONS.en.games[game.id].theoryPurpose.length).toBeGreaterThan(0);
     }
   });
 

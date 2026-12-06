@@ -64,6 +64,16 @@ export function playPopSound(): void {
   playTone(587.33, 90, 'sine', 0.14);
 }
 
+export function playSnapSound(): void {
+  playTone(440, 70, 'triangle', 0.15);
+  setTimeout(() => playTone(659.25, 100, 'triangle', 0.15), 55);
+}
+
+export function playTrainWhistle(): void {
+  playTone(523.25, 180, 'triangle', 0.15);
+  setTimeout(() => playTone(659.25, 240, 'triangle', 0.16), 140);
+}
+
 export function playCelebrationFanfare(): void {
   const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
   notes.forEach((n, idx) => {

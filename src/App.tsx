@@ -1,25 +1,43 @@
 import React, { useEffect, useState } from 'react';
-import type { AgeLevel, GameId, KidProfileState, Language } from './core/types';
+import type { AgeLevel, GameId, KidProfileState, Language, ThemeMode } from './core/types';
 import { playCelebrationFanfare, setSoundEnabled } from './core/audio';
 import { getKidProfile, recordGameWin, updatePreferences } from './storage/db';
 import { GAME_LIST } from './i18n/translations';
 import { Dashboard } from './components/Dashboard';
 import { GameShell } from './components/GameShell';
-import { AnimalHuntGame } from './games/AnimalHuntGame';
-import { BubbleChaseGame } from './games/BubbleChaseGame';
-import { PathHomeGame } from './games/PathHomeGame';
-import { DayNightGame } from './games/DayNightGame';
-import { FishDirectionGame } from './games/FishDirectionGame';
-import { SnackMatchGame } from './games/SnackMatchGame';
-import { MemoryTrainGame } from './games/MemoryTrainGame';
-import { SingingLilyGame } from './games/SingingLilyGame';
-import { StoryTrainGame } from './games/StoryTrainGame';
+import { TracePathGame } from './games/TracePathGame';
+import { CloudWipeGame } from './games/CloudWipeGame';
+import { CatchFruitGame } from './games/CatchFruitGame';
+import { ShadowMatchGame } from './games/ShadowMatchGame';
+import { PeekabooBushGame } from './games/PeekabooBushGame';
+import { BlockBuilderGame } from './games/BlockBuilderGame';
+import { SortBasketGame } from './games/SortBasketGame';
+import { FlipMemoryGame } from './games/FlipMemoryGame';
+import { PatternTrainGame } from './games/PatternTrainGame';
+
+function getInitialTotal(gameId: GameId, ageLevel: AgeLevel): number {
+  switch (gameId) {
+    case 'trace-path':
+    case 'block-builder':
+    case 'pattern-train':
+      return 3;
+    case 'cloud-wipe':
+    case 'shadow-match':
+    case 'peekaboo-bush':
+    case 'sort-basket':
+      return 4;
+    case 'catch-fruit':
+      return ageLevel === 1 ? 5 : ageLevel === 2 ? 6 : 8;
+    case 'flip-memory':
+      return ageLevel === 1 ? 2 : ageLevel === 2 ? 3 : 4;
+  }
+}
 
 export const App: React.FC = () => {
   const [profile, setProfile] = useState<KidProfileState | null>(null);
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
   const [progress, setProgress] = useState(0);
-  const [total, setTotal] = useState(5);
+  const [total, setTotal] = useState(4);
   const [completed, setCompleted] = useState(false);
   const [earnedStars, setEarnedStars] = useState(3);
   const [runKey, setRunKey] = useState(0);
@@ -28,8 +46,15 @@ export const App: React.FC = () => {
     getKidProfile().then((p) => {
       setProfile(p);
       setSoundEnabled(p.soundEnabled);
+      document.documentElement.dataset.theme = p.themeMode ?? 'light';
     });
   }, []);
+
+  useEffect(() => {
+    if (profile) {
+      document.documentElement.dataset.theme = profile.themeMode ?? 'light';
+    }
+  }, [profile]);
 
   if (!profile) {
     return (
@@ -42,7 +67,7 @@ export const App: React.FC = () => {
   const handleSelectGame = (gameId: GameId) => {
     setActiveGame(gameId);
     setProgress(0);
-    setTotal(gameId === 'story-train' || gameId === 'path-home' || gameId === 'singing-lily' ? 3 : gameId === 'bubble-chase' ? 4 : 5);
+    setTotal(getInitialTotal(gameId, profile.preferredAgeLevel));
     setCompleted(false);
     setRunKey((k) => k + 1);
   };
@@ -76,7 +101,13 @@ export const App: React.FC = () => {
   const handleToggleSound = async () => {
     const nextSound = !profile.soundEnabled;
     setSoundEnabled(nextSound);
-    const updated = await updatePreferences(profile.preferredLanguage, profile.preferredAgeLevel, nextSound);
+    const updated = await updatePreferences(profile.preferredLanguage, profile.preferredAgeLevel, nextSound, profile.themeMode);
+    setProfile(updated);
+  };
+
+  const handleChangeTheme = async (theme: ThemeMode) => {
+    document.documentElement.dataset.theme = theme;
+    const updated = await updatePreferences(profile.preferredLanguage, profile.preferredAgeLevel, profile.soundEnabled, theme);
     setProfile(updated);
   };
 
@@ -88,6 +119,7 @@ export const App: React.FC = () => {
         onChangeLang={handleChangeLang}
         onChangeAge={handleChangeAge}
         onToggleSound={handleToggleSound}
+        onChangeTheme={handleChangeTheme}
       />
     );
   }
@@ -107,6 +139,8 @@ export const App: React.FC = () => {
       gameId={activeGame}
       lang={profile.preferredLanguage}
       ageLevel={profile.preferredAgeLevel}
+      themeMode={profile.themeMode ?? 'light'}
+      onChangeTheme={handleChangeTheme}
       progress={progress}
       total={total}
       completed={completed}
@@ -114,17 +148,17 @@ export const App: React.FC = () => {
       onBack={() => setActiveGame(null)}
       onReplay={() => handleSelectGame(activeGame)}
     >
-      <React.Fragment key={runKey}>
-        {activeGame === 'animal-hunt' && <AnimalHuntGame {...gameProps} />}
-        {activeGame === 'bubble-chase' && <BubbleChaseGame {...gameProps} />}
-        {activeGame === 'path-home' && <PathHomeGame {...gameProps} />}
-        {activeGame === 'day-night' && <DayNightGame {...gameProps} />}
-        {activeGame === 'fish-direction' && <FishDirectionGame {...gameProps} />}
-        {activeGame === 'snack-match' && <SnackMatchGame {...gameProps} />}
-        {activeGame === 'memory-train' && <MemoryTrainGame {...gameProps} />}
-        {activeGame === 'singing-lily' && <SingingLilyGame {...gameProps} />}
-        {activeGame === 'story-train' && <StoryTrainGame {...gameProps} />}
-      </React.Fragment>
+      <div key={`${activeGame}-${runKey}`} className="w-full flex justify-center">
+        {activeGame === 'trace-path' && <TracePathGame {...gameProps} />}
+        {activeGame === 'cloud-wipe' && <CloudWipeGame {...gameProps} />}
+        {activeGame === 'catch-fruit' && <CatchFruitGame {...gameProps} />}
+        {activeGame === 'shadow-match' && <ShadowMatchGame {...gameProps} />}
+        {activeGame === 'peekaboo-bush' && <PeekabooBushGame {...gameProps} />}
+        {activeGame === 'block-builder' && <BlockBuilderGame {...gameProps} />}
+        {activeGame === 'sort-basket' && <SortBasketGame {...gameProps} />}
+        {activeGame === 'flip-memory' && <FlipMemoryGame {...gameProps} />}
+        {activeGame === 'pattern-train' && <PatternTrainGame {...gameProps} />}
+      </div>
     </GameShell>
   );
 };

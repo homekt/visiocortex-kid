@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { AgeLevel, GameId, KidProfileState, Language, PlaySessionRecord } from '../core/types';
+import type { AgeLevel, GameId, KidProfileState, Language, PlaySessionRecord, ThemeMode } from '../core/types';
 
 class VisioCortexKidDB extends Dexie {
   sessions!: Table<PlaySessionRecord, number>;
@@ -23,6 +23,7 @@ const DEFAULT_PROFILE: KidProfileState = {
   preferredLanguage: 'zh-TW',
   preferredAgeLevel: 1,
   soundEnabled: true,
+  themeMode: 'light',
 };
 
 export async function getKidProfile(): Promise<KidProfileState> {
@@ -70,10 +71,16 @@ export async function getRecentSessions(limit = 20): Promise<PlaySessionRecord[]
   return db.sessions.orderBy('id').reverse().limit(limit).toArray();
 }
 
-export async function updatePreferences(lang: Language, ageLevel: AgeLevel, soundEnabled: boolean): Promise<KidProfileState> {
+export async function updatePreferences(
+  lang: Language,
+  ageLevel: AgeLevel,
+  soundEnabled: boolean,
+  themeMode?: ThemeMode,
+): Promise<KidProfileState> {
   return updateKidProfile({
     preferredLanguage: lang,
     preferredAgeLevel: ageLevel,
     soundEnabled,
+    ...(themeMode ? { themeMode } : {}),
   });
 }

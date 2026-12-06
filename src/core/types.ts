@@ -1,24 +1,30 @@
 export type Language = 'zh-TW' | 'en';
 
-export type AgeLevel = 1 | 2 | 3; // 1: 3歲基礎, 2: 4歲進階, 3: 5歲挑戰
+export type AgeLevel = 1 | 2 | 3; // 1: 3歲萌芽, 2: 4歲進階, 3: 5歲挑戰
+
+export type ThemeMode = 'light' | 'eyecare' | 'dark';
+
+export type GameCategory = 'visuomotor' | 'perception' | 'executive';
 
 export type GameId =
-  | 'animal-hunt'
-  | 'bubble-chase'
-  | 'path-home'
-  | 'day-night'
-  | 'fish-direction'
-  | 'snack-match'
-  | 'memory-train'
-  | 'singing-lily'
-  | 'story-train';
+  | 'trace-path'
+  | 'cloud-wipe'
+  | 'catch-fruit'
+  | 'shadow-match'
+  | 'peekaboo-bush'
+  | 'block-builder'
+  | 'sort-basket'
+  | 'flip-memory'
+  | 'pattern-train';
 
 export interface GameMeta {
   id: GameId;
-  category: 'spatial' | 'attention' | 'memory';
+  category: GameCategory;
   accentColor: string;
   bgTint: string;
   stickerEmoji: string;
+  theoryTagZh: string;
+  theoryTagEn: string;
 }
 
 export interface PlaySessionRecord {
@@ -37,4 +43,5 @@ export interface KidProfileState {
   preferredLanguage: Language;
   preferredAgeLevel: AgeLevel;
   soundEnabled: boolean;
+  themeMode?: ThemeMode;
 }
