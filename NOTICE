@@ -1,0 +1,11 @@
+VisioCortex Kid
+Copyright 2026 VisioCortex Contributors
+
+This product is an independent, non-medical educational play application for children aged 3-5 and their parents.
+Licensed under the Apache License, Version 2.0.
+
+This product includes software developed by third-party open-source projects:
+- React (MIT License)
+- Dexie.js (Apache-2.0 License)
+- Tailwind CSS (MIT License)
+- Vite (MIT License)
